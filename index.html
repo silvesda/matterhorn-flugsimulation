@@ -79,7 +79,7 @@ tr[data-k]{cursor:pointer}tr[data-k]:hover td{background:#ffffff08}tr.on td{back
 progress{width:100%;height:8px;accent-color:var(--glow);display:block;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px auto}
 .fm{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.fm div{border-top:1px solid var(--line);padding:9px 0}.fm code{font:14px/1.5 var(--code);color:var(--ink);display:block;overflow-wrap:anywhere}.fm small{color:var(--mut);font-size:13px}
-#fs{border-top:1px solid var(--line);padding:8px 10px 6px}#fsh{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;margin-bottom:6px}#fsh span{color:var(--mut)}
+.rk{columns:2 340px;column-gap:40px}.rk li{break-inside:avoid}#fs{border-top:1px solid var(--line);padding:8px 10px 6px}#fsh{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;margin-bottom:6px}#fsh span{color:var(--mut)}
 #fsl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#454c53 transparent;padding:2px 2px 6px}
 #fsl button,#fsl div{flex:1 0 auto;min-width:88px;display:grid;text-align:left;min-height:0;padding:5px 8px 6px;font-size:13px;line-height:1.3;background:var(--pan2);border:1px solid var(--line);border-top:5px solid var(--c,var(--line));border-radius:4px;color:var(--mut);white-space:nowrap}
 #fsl b{color:var(--ink)}#fsl .be{border-color:var(--c) var(--ink) var(--ink)}#fsl .tr{border-style:solid dashed dashed}#fsl button[aria-pressed=true]{background:var(--ink);color:#3a4046;border-color:var(--c) var(--ink) var(--ink)}#fsl button[aria-pressed=true] b{color:#121416}
@@ -153,16 +153,15 @@ footer{padding:20px 16px 40px;color:var(--mut);font-size:13px;border-top:1px sol
  <div><div class="ch" id="c8"></div><details><summary>Daten von Hand einfügen</summary><p>Auf claude.ai sind Abfragen an fremde Server gesperrt. Öffne diese Links, kopiere den ganzen Text und füge ihn hier ein, einen nach dem anderen: <a id="u1" target="_blank" rel="noopener">Prognose Startpunkt</a>, <a id="u2" target="_blank" rel="noopener">Prognose Höhenwind</a>.</p><textarea id="wxp-o" aria-label="JSON-Antwort von Open-Meteo"></textarea><div class="row"><button id="wxi">Einlesen</button></div></details></div></div>
 </section>
 
-<section id="recht" class="alt"><h2>Dieser Flug braucht eine Bewilligung</h2>
- <p>Unabhängig vom Akku: Der Flug verlässt die Sichtweite und fällt damit in die spezielle Kategorie. Ohne Betriebsbewilligung des BAZL ist er nicht zulässig. Stand der Recherche: 27. Dezember 2026.</p>
- <div class="gr"><div><h3>Regeln und Lufträume</h3><ul id="law"></ul></div><div><h3>Risiken, die das Modell nicht abbildet</h3><ul>
+<section id="risiken" class="alt"><h2>Risiken, die das Modell nicht abbildet</h2>
+ <ul class="rk">
  <li>Bemannte Luftfahrt hat immer Vortritt. Rettungs-, Transport- und Rundflüge der Air Zermatt, Gleitschirme und Segelflugzeuge sind am Matterhorn regelmässig möglich. Mit der Videobrille sind sie kaum rechtzeitig zu sehen.</li>
  <li>Der Rückflug führt 20 m über Hörnligrat und Hörnlihütte. Dort sind oft Personen: Ein Absturz oder ausgelöster Steinschlag kann tödlich sein.</li>
  <li>Seilbahnen, Skilifte und Kabel sind im Geländemodell nicht enthalten.</li>
  <li>Vereisung der Propeller in Wolken oder feuchter Kaltluft, beschlagene Linse, Whiteout.</li>
  <li>Verlust von Video- oder Steuersignal hinter dem Grat. GPS Rescue steigt oder fliegt je nach Konfiguration direkt in die Flanke.</li>
  <li>Rotoren und Scherung im Lee des Gipfels können Windspitzen weit über den hier gerechneten Werten erzeugen.</li>
- <li>Alterung und Streuung der Akkuzellen, lose Stecker, Motordefekte.</li></ul></div></div>
+ <li>Alterung und Streuung der Akkuzellen, lose Stecker, Motordefekte.</li></ul>
 </section>
 
 <section id="pruefen"><h2>Modell gegen Messungen</h2><p>Der Antrieb ist auf Prüfstandsdaten abgeglichen, der Luftwiderstand auf deinen Vergleichsflug vom Video.</p>
@@ -585,7 +584,7 @@ function run(){
   if(wxMark)sr.push({n:'Prognose',c:css('--s2'),pts:wxMark,dots:1});
   chart('c6',{t:'Windgeschwindigkeit nach Höhe (km/h)',xl:'Höhe in m ü. M.',xu:'m',xf:v=>v.toFixed(0),yu:'km/h',y0:1,xdom:[2850,4600],series:sr});
   $('tab').innerHTML='<table><thead><tr>'+['Zeit','Phase','Strecke km','Höhe m','AGL m','V Grund km/h','Strom A','Leistung W','Akku V','Zelle V','mAh','Rest %'].map((x,i)=>`<th class="${i>1?'n':''}">${x}</th>`).join('')+'</tr></thead><tbody>'+REC.filter((r,i)=>i%60===0||i===REC.length-1).map(r=>`<tr><td>${mmss(r.t)}</td><td>${PH[r.ph]}</td>`+[r.dist/1000,r.z,r.agl,r.gs*KMH,r.I,r.P,r.V,r.vc,r.mah,r.soc*100].map((v,i)=>`<td class="n">${v.toFixed([2,0,0,0,1,0,2,2,0,0][i])}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
-  verdict();if(g3)g3.path();calcShow();valid();law();clearTimeout(run.k);run.k=setTimeout(windLimit,350);frame();}
+  verdict();if(g3)g3.path();calcShow();valid();clearTimeout(run.k);run.k=setTimeout(windLimit,350);frame();}
 let wl=null;
 function windLimit(){wl=null;let lastOk=-1,lastRes=-1;for(let w=0;w<=100;w+=5){const q=C.simulate(cfg({...P,wind:w,gust:P.gust}),RT,{dt:1,seed:42});if(!q.ok)break;lastOk=w;if(q.soc*100>=P.reserve&&lastRes===w-5)lastRes=w;else if(w===0&&q.soc*100>=P.reserve)lastRes=0;}wl=[lastRes,lastOk];verdict();fcRest();}
 function verdict(){const r=SIM,ok=r.ok&&r.soc*100>=P.reserve,m=r.m;const col=!r.ok?'--crit':ok?'--good':'--warn';
@@ -771,17 +770,7 @@ setInterval(()=>{if(!document.hidden&&fcL)live(1);},18e5);document.addEventListe
 $('fcn').onclick=()=>live();$('wxl').onclick=()=>live();
 $('wxi').onclick=()=>{try{const w=take(JSON.parse($('wxp-o').value));wxSrc='Von Hand eingefügt';$('wxp-o').value='';wx();fcRest();$('wxe').textContent=`Prognose ${w} eingelesen. Die Messwerte bleiben auf dem Stand des Schnappschusses.`;}catch(e){$('wxe').textContent='Der Text ist keine passende Open-Meteo-Antwort. Kopiere den ganzen Inhalt der verlinkten Seite.';}};
 
-/* ---------- Recht ---------- */
-const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,BZ='https://www.bazl.admin.ch/de/flugregeln-drohnen';
-function law(){const mx=SIM.m.aglMax;let nd=0;for(let k=0;k<REC.length;k+=8){const r=REC[k];const q=rtOf(r.ph);let d=1/0;for(let i=0;i<q.h.length;i+=2)d=Math.min(d,Math.hypot(i*q.ds-r.s,r.z-q.h[i]));nd=Math.max(nd,d);}$('law').innerHTML=[
- `<b>Sichtweite:</b> FPV ist nur mit einem Beobachter erlaubt, der die Drohne ständig mit blossem Auge sieht. Auf ${(RT.L/1000).toFixed(1)} km Distanz ist das ausgeschlossen. BVLOS braucht eine Bewilligung (${lk(BZ,'BAZL, Flugregeln')}).`,
- `<b>120 m über Grund:</b> In dieser Simulation erreicht die Drohne bis ${mx.toFixed(0)} m senkrecht über Grund. Massgebend ist der Abstand zum nächstgelegenen Punkt der Erdoberfläche. Entlang der Routenlinie sind das bis ${nd.toFixed(0)} m, ${nd>120?'die Grenze wird überschritten':'die Grenze wird eingehalten'} (${lk('https://www.bazl.admin.ch/de/faq-drohnen','BAZL, FAQ')}).`,
- `<b>Heliport Zermatt (LSEZ):</b> Im Umkreis von 5 km sind Drohnen über 250 g ohne Ausnahmebewilligung verboten. Der Startpunkt liegt rund ${((Math.hypot(STA[0]-2624376,STA[1]-1097584)-5000)/1000).toFixed(1)} km ausserhalb, auch die Route bleibt draussen. Richtung Zermatt beginnt die Zone (${lk('https://map.geo.admin.ch/#/map?lang=de&center=2620000,1093000&z=6&layers=ch.bazl.einschraenkungen-drohnen','BAZL-Drohnenkarte')}).`,
- `<b>Unterkategorie A3:</b> Eine privat gebaute Drohne mit ${P.mass.toFixed(0)} g muss mindestens 150 m Abstand zu Wohn-, Gewerbe-, Industrie- und Erholungsgebieten halten. Der Rückflug 20 m über der Hörnlihütte und dem Grat hält das nicht ein. Unbeteiligte Personen dürfen nicht im Fluggebiet sein. Aus einem Fertigbausatz gebaute Drohnen gelten nicht als privat hergestellt.`,
- `<b>Pflichten:</b> Registrierung, Zertifikat A1/A3, Fernidentifizierung und Haftpflichtversicherung über mindestens 1 Million Franken.`,
- `<b>Landesgrenze:</b> Der Gipfel liegt auf der Grenze zu Italien. Für den italienischen Luftraum gelten eigene Einschränkungen, die hier nicht geprüft wurden.`,
- `<b>Landschaftsschutz:</b> Die Route liegt grösstenteils im BLN-Gebiet 1707 Dent Blanche – Matterhorn – Monte Rosa. Kantonale und kommunale Regeln sind separat zu klären.`,
- `<b>Am Flugtag:</b> Drohnenkarte, NOTAM und Tagesluftraumkarte (DABS) prüfen. Bei Rettungseinsätzen sofort landen.`].map(x=>`<li>${x}</li>`).join('');}
+const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 /* ---------- Abgleich ---------- */
 const TY=[[40.1,7.434],[51.2,9.921],[70.7,14.31],[91.9,20.23],[106,24.07],[119.1,28.38],[133.6,33.19]],TM=[[158.4,37.8],[184.1,46.7],[210.7,56.8],[236.4,67.4],[262.6,79.1]];
